@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "id": "postgres-connections",
+  "name": "PostgreSQL Connections",
+  "version": "0.1.0",
+  "author": "Tiago Vicente",
+  "license": "MIT",
+  "description": "Saved PostgreSQL connections with a ready toggle and one-click psql launch.",
+  "kinds": ["bar-widget"],
+  "activation": "on-demand",
+  "entryPoints": {
+    "barWidget": "Panel.qml"
+  },
+  "barWidget": {
+    "displayName": "PostgreSQL Connections",
+    "description": "Open saved PostgreSQL databases in psql and manage which connections are ready in the bar.",
+    "category": "Development",
+    "aliases": ["postgres", "postgresql", "psql", "database"],
+    "allowMultiple": false,
+    "defaultSection": "right"
+  },
+  "omarchy": {
+    "clonedFrom": "postgres.connections"
+  }
+}
