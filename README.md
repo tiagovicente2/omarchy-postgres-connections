@@ -29,7 +29,7 @@ clones, validates, enables, and reloads the plugin.
 Each connection is a PostgreSQL URL passed directly to `psql`, for example:
 
 ```text
-postgresql://postgres:YOUR_PASSWORD@vps:5432/photo_pair?sslmode=require
+postgresql://user:YOUR_PASSWORD@db.example.com:5432/app?sslmode=require
 ```
 
 The URL is saved in `~/.config/omarchy/postgres-connections.json`. If it

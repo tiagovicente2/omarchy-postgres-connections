@@ -227,7 +227,7 @@ Panel {
             visible: root.connections.length > 0
             width: parent.width
             topPadding: Style.space(4)
-            text: "Passwords are read by psql from ~/.pgpass or requested in the terminal."
+            text: "Connection URLs are stored locally. Use ~/.pgpass if you do not want to save a password."
             color: root.dim
             font.family: root.fontFamily
             font.pixelSize: Style.font.caption
@@ -297,7 +297,7 @@ Panel {
       }
 
       Column {
-        width: rowContent.width - statusDot.width - readyButton.implicitWidth - editButton.implicitWidth - rowContent.spacing * 3
+        width: rowContent.width - statusDot.width - controls.width - rowContent.spacing * 2
         anchors.verticalCenter: parent.verticalCenter
         spacing: Style.space(2)
 
@@ -320,16 +320,69 @@ Panel {
         }
       }
 
-      ActionButton {
-        id: readyButton
-        label: row.ready ? "Ready" : "Off"
-        onClicked: row.toggleRequested()
+      Item {
+        id: controls
+        implicitWidth: controlRow.implicitWidth
+        implicitHeight: controlRow.implicitHeight
+        anchors.verticalCenter: parent.verticalCenter
+
+        Row {
+          id: controlRow
+          anchors.centerIn: parent
+          spacing: Style.space(10)
+
+          ToggleSwitch {
+            id: readyToggle
+            checked: row.ready
+            cursorRing: false
+            foreground: root.foreground
+            accent: root.foreground
+            onToggled: row.toggleRequested()
+
+            PanelToolTip {
+              visible: readyToggle.containsMouse
+              text: row.ready ? "Ready — click to turn off" : "Off — click to make ready"
+              fontFamily: root.fontFamily
+            }
+          }
+
+          IconButton {
+            id: editButton
+            icon: "󰏫"
+            tooltip: "Edit connection"
+            onClicked: row.editRequested()
+          }
+        }
       }
-      ActionButton {
-        id: editButton
-        label: "Edit"
-        onClicked: row.editRequested()
-      }
+    }
+  }
+
+  component IconButton: Rectangle {
+    id: iconButton
+    property string icon: ""
+    property string tooltip: ""
+    signal clicked()
+
+    implicitWidth: Style.space(28)
+    implicitHeight: Style.space(28)
+    radius: Style.cornerRadius
+    color: iconHover.hovered ? Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.14) : "transparent"
+    border.width: Style.spacing.hairline
+    border.color: Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.35)
+
+    HoverHandler { id: iconHover }
+    TapHandler { onTapped: iconButton.clicked() }
+    Text {
+      anchors.centerIn: parent
+      text: iconButton.icon
+      color: root.foreground
+      font.family: root.fontFamily
+      font.pixelSize: Style.font.body
+    }
+    PanelToolTip {
+      visible: iconHover.hovered && iconButton.tooltip !== ""
+      text: iconButton.tooltip
+      fontFamily: root.fontFamily
     }
   }
 

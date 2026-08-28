@@ -159,7 +159,7 @@ FocusScope {
         TextField {
           id: nameField
           width: parent.width
-          placeholderText: "Photo Pair production"
+          placeholderText: "Development database"
           foreground: root.foreground
           font.family: root.fontFamily
           onAccepted: urlField.forceActiveFocus()
@@ -168,7 +168,7 @@ FocusScope {
 
       Field {
         label: "PostgreSQL URL"
-        hint: "Example: postgresql://postgres:YOUR_PASSWORD@vps:5432/photo_pair?sslmode=require"
+        hint: "Example: postgresql://user:YOUR_PASSWORD@db.example.com:5432/app?sslmode=require"
         TextField {
           id: urlField
           width: parent.width

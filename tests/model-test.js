@@ -3,9 +3,9 @@ const assert = require('node:assert/strict')
 const Model = require('../Model.js')
 
 const base = {
-  id: 'photo-pair',
-  name: 'Photo Pair production',
-  url: 'postgresql://postgres:secret@vps:5432/photo_pair?sslmode=require',
+  id: 'development',
+  name: 'Development database',
+  url: 'postgresql://postgres:secret@db.example.com:5432/app?sslmode=require',
   enabled: true
 }
 
@@ -25,7 +25,7 @@ assert.equal(parsed.connections[0].url, base.url)
 
 assert.equal(Model.parseDocument('{invalid').error, 'Could not read connections file')
 assert.deepEqual(Model.documentFor(parsed.connections).connections, parsed.connections)
-assert.equal(Model.connectionDetail(base), 'postgresql://vps:5432/photo_pair?sslmode=require')
+assert.equal(Model.connectionDetail(base), 'postgresql://db.example.com:5432/app?sslmode=require')
 assert.deepEqual(Model.psqlArguments(base), ['psql', base.url])
 
 const legacy = Model.normalizeConnection({
