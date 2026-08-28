@@ -18,8 +18,5 @@
     "aliases": ["postgres", "postgresql", "psql", "database"],
     "allowMultiple": false,
     "defaultSection": "right"
-  },
-  "omarchy": {
-    "clonedFrom": "postgres.connections"
   }
 }
