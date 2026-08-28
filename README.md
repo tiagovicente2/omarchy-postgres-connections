@@ -8,6 +8,8 @@ A native Omarchy bar widget for opening saved PostgreSQL databases in `psql`.
 - A connection marked **Ready** is available to open; **Off** hides it from the ready count without deleting it.
 - Click a ready connection to launch `psql` in a new Omarchy terminal.
 - Choose **Manage** to open a separate connection-manager window; **Add connection** and **Edit** open modals inside it.
+- Enter a connection as individual parameters (including SSL files) or as a PostgreSQL URL.
+- **Test connection** runs `SELECT 1` without opening a terminal.
 
 Connections are saved at:
 

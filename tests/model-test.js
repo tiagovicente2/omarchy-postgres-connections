@@ -28,9 +28,11 @@ assert.deepEqual(Model.documentFor(parsed.connections).connections, parsed.conne
 assert.equal(Model.connectionDetail(base), 'postgresql://db.example.com:5432/app?sslmode=require')
 assert.deepEqual(Model.psqlArguments(base), ['psql', base.url])
 
-const legacy = Model.normalizeConnection({
-  id: 'legacy', name: 'Legacy', host: 'localhost', port: 5432, database: 'app', user: 'postgres'
-})
-assert.equal(legacy.url, 'postgresql://postgres@localhost:5432/app')
+const params = {
+  host: 'db.example.com', port: '5432', user: 'postgres', password: 'secret',
+  database: 'app', sslmode: 'require', sslkey: '', sslcert: '', sslrootcert: ''
+}
+assert.equal(Model.buildUrl(params), base.url)
+assert.deepEqual(Model.connectionParams(base.url), params)
 
 console.log('postgres-connections Model.js tests passed')

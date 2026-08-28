@@ -1,6 +1,8 @@
-// Pure storage, validation, and psql command helpers for the PostgreSQL widget.
-// A connection is a user-supplied PostgreSQL URL, which psql receives as one
-// argument. URLs can include a password; the UI makes their local storage clear.
+// Storage, URL conversion, validation, and psql command helpers.
+// Connections are stored as PostgreSQL URLs; the params editor is a convenient
+// view over the same URL rather than a second configuration format.
+
+var SSL_MODES = ["none", "allow", "prefer", "require", "verify-ca", "verify-full"]
 
 function text(value) {
   return String(value === undefined || value === null ? "" : value).trim()
@@ -10,24 +12,91 @@ function safeText(value) {
   return text(value).replace(/[\u0000-\u001f\u007f]/g, "")
 }
 
-function legacyUrl(value) {
-  var item = value && typeof value === "object" ? value : {}
-  if (!item.database || !item.user) return ""
-  var host = safeText(item.host || "localhost")
-  var port = Number(item.port || 5432)
-  if (!isFinite(port) || port < 1 || port > 65535) port = 5432
-  var auth = encodeURIComponent(safeText(item.user)) + "@"
-  return "postgresql://" + auth + host + ":" + Math.floor(port) + "/" + encodeURIComponent(safeText(item.database))
+function decode(value) {
+  try { return decodeURIComponent(String(value || "").replace(/\+/g, "%20")) } catch (error) { return String(value || "") }
+}
+
+function encode(value) {
+  return encodeURIComponent(safeText(value))
+}
+
+function queryValues(query) {
+  var values = {}
+  var pairs = String(query || "").split("&")
+  for (var i = 0; i < pairs.length; i++) {
+    var split = pairs[i].indexOf("=")
+    var key = decode(split < 0 ? pairs[i] : pairs[i].substring(0, split))
+    if (key === "") continue
+    values[key] = decode(split < 0 ? "" : pairs[i].substring(split + 1))
+  }
+  return values
+}
+
+function connectionParams(value) {
+  var url = safeText(value)
+  var result = { host: "", port: "5432", user: "", password: "", database: "", sslmode: "none", sslkey: "", sslcert: "", sslrootcert: "" }
+  var match = url.match(/^postgres(?:ql)?:\/\/([^/?#]*)(?:\/([^?#]*))?(?:\?([^#]*))?$/i)
+  if (!match) return result
+
+  var authority = match[1] || ""
+  var at = authority.lastIndexOf("@")
+  var hostPort = authority
+  if (at >= 0) {
+    var auth = authority.substring(0, at)
+    hostPort = authority.substring(at + 1)
+    var colon = auth.indexOf(":")
+    result.user = decode(colon < 0 ? auth : auth.substring(0, colon))
+    result.password = decode(colon < 0 ? "" : auth.substring(colon + 1))
+  }
+
+  if (hostPort.charAt(0) === "[") {
+    var end = hostPort.indexOf("]")
+    result.host = end >= 0 ? hostPort.substring(1, end) : hostPort
+    if (end >= 0 && hostPort.charAt(end + 1) === ":") result.port = hostPort.substring(end + 2) || "5432"
+  } else {
+    var portAt = hostPort.lastIndexOf(":")
+    if (portAt >= 0 && /^\d+$/.test(hostPort.substring(portAt + 1))) {
+      result.host = hostPort.substring(0, portAt)
+      result.port = hostPort.substring(portAt + 1)
+    } else {
+      result.host = hostPort
+    }
+  }
+
+  result.database = decode(match[2] || "")
+  var query = queryValues(match[3])
+  result.sslmode = SSL_MODES.indexOf(query.sslmode) >= 0 ? query.sslmode : "none"
+  result.sslkey = safeText(query.sslkey)
+  result.sslcert = safeText(query.sslcert)
+  result.sslrootcert = safeText(query.sslrootcert)
+  return result
+}
+
+function buildUrl(params) {
+  var item = params || {}
+  var host = safeText(item.host)
+  var port = safeText(item.port || "5432")
+  var user = safeText(item.user)
+  var password = String(item.password === undefined || item.password === null ? "" : item.password)
+  var database = safeText(item.database)
+  var sslmode = SSL_MODES.indexOf(safeText(item.sslmode)) >= 0 ? safeText(item.sslmode) : "none"
+  var authority = user === "" ? "" : encode(user) + (password === "" ? "" : ":" + encode(password)) + "@"
+  var renderedHost = host.indexOf(":") >= 0 && host.charAt(0) !== "[" ? "[" + host + "]" : host
+  authority += renderedHost + (port === "" ? "" : ":" + port)
+  var query = []
+  if (sslmode !== "none") query.push("sslmode=" + encode(sslmode))
+  if (safeText(item.sslkey) !== "") query.push("sslkey=" + encode(item.sslkey))
+  if (safeText(item.sslcert) !== "") query.push("sslcert=" + encode(item.sslcert))
+  if (safeText(item.sslrootcert) !== "") query.push("sslrootcert=" + encode(item.sslrootcert))
+  return "postgresql://" + authority + "/" + encode(database) + (query.length ? "?" + query.join("&") : "")
 }
 
 function normalizeConnection(raw, fallbackId) {
   var value = raw && typeof raw === "object" ? raw : {}
-  var url = safeText(value.url)
-  if (url === "") url = legacyUrl(value)
   return {
     id: safeText(value.id || fallbackId || ""),
     name: safeText(value.name),
-    url: url,
+    url: safeText(value.url),
     enabled: value.enabled !== false
   }
 }
@@ -36,7 +105,6 @@ function parseDocument(raw) {
   var parsed
   try { parsed = JSON.parse(String(raw || "")) } catch (error) { return { connections: [], error: "Could not read connections file" } }
   if (!parsed || !Array.isArray(parsed.connections)) return { connections: [], error: "Connections file has an invalid format" }
-
   var seen = {}
   var connections = []
   for (var i = 0; i < parsed.connections.length; i++) {
@@ -58,10 +126,7 @@ function documentFor(connections) {
 }
 
 function validUrl(value) {
-  var url = safeText(value)
-  // psql accepts both spellings. A host is optional for local socket URLs,
-  // but a database path must be present to make the saved target unambiguous.
-  return /^postgres(?:ql)?:\/\/[^\s/?#]*(?:\/[^\s?#]+)(?:\?[^\s#]*)?$/i.test(url)
+  return /^postgres(?:ql)?:\/\/[^\s/?#]*(?:\/[^\s?#]+)(?:\?[^\s#]*)?$/i.test(safeText(value))
 }
 
 function validateConnection(raw) {
@@ -82,12 +147,9 @@ function connectionId(now, random) {
 
 function connectionLabel(connection) {
   var item = normalizeConnection(connection)
-  if (item.name !== "") return item.name
-  return "PostgreSQL"
+  return item.name || "PostgreSQL"
 }
 
-// Never expose a URL password in the bar or settings list. The edit field
-// deliberately keeps the original URL, so a user can change it intentionally.
 function redactedUrl(value) {
   return safeText(value).replace(/^(postgres(?:ql)?:\/\/)([^@/?#]*)@/i, "$1")
 }
@@ -102,6 +164,9 @@ function psqlArguments(connection) {
 
 if (typeof module !== "undefined") {
   module.exports = {
+    SSL_MODES: SSL_MODES,
+    connectionParams: connectionParams,
+    buildUrl: buildUrl,
     validUrl: validUrl,
     normalizeConnection: normalizeConnection,
     parseDocument: parseDocument,
