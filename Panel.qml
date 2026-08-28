@@ -323,40 +323,39 @@ Panel {
       Item {
         id: controls
         implicitWidth: controlRow.implicitWidth
-        implicitHeight: controlRow.implicitHeight
+        implicitHeight: readyToggle.implicitHeight
         anchors.verticalCenter: parent.verticalCenter
 
         Row {
           id: controlRow
           anchors.centerIn: parent
+          height: readyToggle.implicitHeight
           spacing: Style.space(10)
 
           IconButton {
             id: editButton
+            implicitWidth: readyToggle.implicitHeight
+            implicitHeight: readyToggle.implicitHeight
+            width: readyToggle.implicitHeight
+            height: readyToggle.implicitHeight
             icon: "󰏫"
             tooltip: "Edit connection"
             onClicked: row.editRequested()
           }
 
-          Item {
-            implicitWidth: readyToggle.implicitWidth
-            implicitHeight: editButton.implicitHeight
+          ToggleSwitch {
+            id: readyToggle
+            anchors.verticalCenter: parent.verticalCenter
+            checked: row.ready
+            cursorRing: false
+            foreground: root.foreground
+            accent: root.foreground
+            onToggled: row.toggleRequested()
 
-            ToggleSwitch {
-              id: readyToggle
-              anchors.centerIn: parent
-              checked: row.ready
-              cursorRing: false
-              trackHeight: Style.space(32)
-              foreground: root.foreground
-              accent: root.foreground
-              onToggled: row.toggleRequested()
-
-              PanelToolTip {
-                visible: readyToggle.containsMouse
-                text: row.ready ? "Ready — click to turn off" : "Off — click to make ready"
-                fontFamily: root.fontFamily
-              }
+            PanelToolTip {
+              visible: readyToggle.containsMouse
+              text: row.ready ? "Ready — click to turn off" : "Off — click to make ready"
+              fontFamily: root.fontFamily
             }
           }
         }
@@ -370,8 +369,8 @@ Panel {
     property string tooltip: ""
     signal clicked()
 
-    implicitWidth: Style.space(32)
-    implicitHeight: Style.space(32)
+    implicitWidth: Style.space(28)
+    implicitHeight: Style.space(28)
     radius: Style.cornerRadius
     color: iconHover.hovered ? Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.14) : "transparent"
     border.width: Style.spacing.hairline
