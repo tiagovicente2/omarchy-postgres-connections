@@ -331,26 +331,33 @@ Panel {
           anchors.centerIn: parent
           spacing: Style.space(10)
 
-          ToggleSwitch {
-            id: readyToggle
-            checked: row.ready
-            cursorRing: false
-            foreground: root.foreground
-            accent: root.foreground
-            onToggled: row.toggleRequested()
-
-            PanelToolTip {
-              visible: readyToggle.containsMouse
-              text: row.ready ? "Ready — click to turn off" : "Off — click to make ready"
-              fontFamily: root.fontFamily
-            }
-          }
-
           IconButton {
             id: editButton
             icon: "󰏫"
             tooltip: "Edit connection"
             onClicked: row.editRequested()
+          }
+
+          Item {
+            implicitWidth: readyToggle.implicitWidth
+            implicitHeight: editButton.implicitHeight
+
+            ToggleSwitch {
+              id: readyToggle
+              anchors.centerIn: parent
+              checked: row.ready
+              cursorRing: false
+              trackHeight: Style.space(32)
+              foreground: root.foreground
+              accent: root.foreground
+              onToggled: row.toggleRequested()
+
+              PanelToolTip {
+                visible: readyToggle.containsMouse
+                text: row.ready ? "Ready — click to turn off" : "Off — click to make ready"
+                fontFamily: root.fontFamily
+              }
+            }
           }
         }
       }
@@ -363,8 +370,8 @@ Panel {
     property string tooltip: ""
     signal clicked()
 
-    implicitWidth: Style.space(28)
-    implicitHeight: Style.space(28)
+    implicitWidth: Style.space(32)
+    implicitHeight: Style.space(32)
     radius: Style.cornerRadius
     color: iconHover.hovered ? Qt.rgba(root.foreground.r, root.foreground.g, root.foreground.b, 0.14) : "transparent"
     border.width: Style.spacing.hairline
