@@ -19,7 +19,7 @@ FloatingWindow {
     Qt.callLater(function() { editor.openFor(connectionId) })
   }
 
-  title: "PostgreSQL Connections"
+  title: "PostgreSQL settings"
   color: Color.background
   implicitWidth: Style.space(560)
   implicitHeight: Style.space(650)

@@ -31,7 +31,7 @@ Column {
 
       Text {
         width: parent.width
-        text: "Manage PostgreSQL connections"
+        text: "PostgreSQL settings"
         color: root.foreground
         font.family: root.fontFamily
         font.pixelSize: Style.font.title
@@ -40,7 +40,7 @@ Column {
       }
       Text {
         width: parent.width
-        text: "Ready connections appear in the bar panel."
+        text: "CONNECTIONS · Ready connections appear in the bar panel."
         color: Qt.darker(root.foreground, 1.55)
         font.family: root.fontFamily
         font.pixelSize: Style.font.caption
