@@ -1,8 +1,10 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Controls as QQC
 import Quickshell.Io
 import qs.Commons
 import qs.Ui
+import qs.Ui as Ui
 import "Model.js" as Model
 
 FocusScope {
@@ -39,7 +41,7 @@ FocusScope {
       user: userField.text,
       password: passwordField.text,
       database: databaseField.text,
-      sslmode: sslModeField.currentText,
+      sslmode: sslModeField.value,
       sslkey: sslKeyField.text,
       sslcert: sslCertField.text,
       sslrootcert: sslRootCertField.text
@@ -57,7 +59,7 @@ FocusScope {
     userField.text = params.user
     passwordField.text = params.password
     databaseField.text = params.database
-    sslModeField.currentIndex = Math.max(0, Model.SSL_MODES.indexOf(params.sslmode))
+    sslModeField.value = params.sslmode
     sslKeyField.text = params.sslkey
     sslCertField.text = params.sslcert
     sslRootCertField.text = params.sslrootcert
@@ -223,7 +225,7 @@ FocusScope {
 
         Field {
           label: "Name"
-          TextField {
+          Ui.TextField {
             id: nameField
             width: parent.width
             placeholderText: "Development database"
@@ -257,18 +259,18 @@ FocusScope {
             Field {
               width: parent.width - Style.space(80) - parent.spacing
               label: "Host"
-              TextField { id: hostField; width: parent.width; placeholderText: "db.example.com"; foreground: root.foreground; font.family: root.fontFamily }
+              Ui.TextField { id: hostField; width: parent.width; placeholderText: "db.example.com"; foreground: root.foreground; font.family: root.fontFamily }
             }
             Field {
               width: Style.space(80)
               label: "Port"
-              TextField { id: portField; width: parent.width; text: "5432"; foreground: root.foreground; font.family: root.fontFamily; inputMethodHints: Qt.ImhDigitsOnly }
+              Ui.TextField { id: portField; width: parent.width; text: "5432"; foreground: root.foreground; font.family: root.fontFamily; inputMethodHints: Qt.ImhDigitsOnly }
             }
           }
 
           Field {
             label: "User"
-            TextField { id: userField; width: parent.width; placeholderText: "postgres"; foreground: root.foreground; font.family: root.fontFamily }
+            Ui.TextField { id: userField; width: parent.width; placeholderText: "postgres"; foreground: root.foreground; font.family: root.fontFamily }
           }
 
           Field {
@@ -276,7 +278,7 @@ FocusScope {
             Item {
               width: parent.width
               implicitHeight: passwordField.implicitHeight
-              TextField {
+              Ui.TextField {
                 id: passwordField
                 anchors.left: parent.left
                 anchors.right: passwordEye.left
@@ -287,8 +289,10 @@ FocusScope {
               }
               IconButton {
                 id: passwordEye
+                width: passwordField.implicitHeight
+                anchors.top: parent.top
+                anchors.bottom: parent.bottom
                 anchors.right: parent.right
-                anchors.verticalCenter: parent.verticalCenter
                 icon: root.passwordVisible ? "󰈉" : "󰈈"
                 tooltip: root.passwordVisible ? "Hide password" : "Show password"
                 onClicked: root.passwordVisible = !root.passwordVisible
@@ -298,21 +302,21 @@ FocusScope {
 
           Field {
             label: "Database"
-            TextField { id: databaseField; width: parent.width; placeholderText: "app"; foreground: root.foreground; font.family: root.fontFamily }
+            Ui.TextField { id: databaseField; width: parent.width; placeholderText: "app"; foreground: root.foreground; font.family: root.fontFamily }
           }
 
           Field {
             label: "SSL mode"
-            ComboBox { id: sslModeField; width: parent.width; model: Model.SSL_MODES }
+            Ui.Dropdown { id: sslModeField; width: parent.width; showLabel: false; options: Model.SSL_MODES; value: "none"; foreground: root.foreground; accent: root.foreground; fontFamily: root.fontFamily }
           }
 
           Row {
-            visible: sslModeField.currentText !== "none"
+            visible: sslModeField.value !== "none"
             width: parent.width
             spacing: Style.space(8)
-            Field { width: (parent.width - parent.spacing * 2) / 3; label: "SSL key"; TextField { id: sslKeyField; width: parent.width; placeholderText: "Key path"; foreground: root.foreground; font.family: root.fontFamily } }
-            Field { width: (parent.width - parent.spacing * 2) / 3; label: "SSL cert"; TextField { id: sslCertField; width: parent.width; placeholderText: "Cert path"; foreground: root.foreground; font.family: root.fontFamily } }
-            Field { width: (parent.width - parent.spacing * 2) / 3; label: "SSL CA"; TextField { id: sslRootCertField; width: parent.width; placeholderText: "CA path"; foreground: root.foreground; font.family: root.fontFamily } }
+            Field { width: (parent.width - parent.spacing * 2) / 3; label: "SSL key"; Ui.TextField { id: sslKeyField; width: parent.width; placeholderText: "Key path"; foreground: root.foreground; font.family: root.fontFamily } }
+            Field { width: (parent.width - parent.spacing * 2) / 3; label: "SSL cert"; Ui.TextField { id: sslCertField; width: parent.width; placeholderText: "Cert path"; foreground: root.foreground; font.family: root.fontFamily } }
+            Field { width: (parent.width - parent.spacing * 2) / 3; label: "SSL CA"; Ui.TextField { id: sslRootCertField; width: parent.width; placeholderText: "CA path"; foreground: root.foreground; font.family: root.fontFamily } }
           }
         }
 
@@ -321,12 +325,12 @@ FocusScope {
           width: parent.width
           spacing: Style.space(4)
           Text { text: "URL"; color: root.foreground; font.family: root.fontFamily; font.pixelSize: Style.font.caption; font.bold: true }
-          TextArea {
+          StyledTextArea {
             id: urlField
             width: parent.width
             implicitHeight: Style.space(92)
             placeholderText: "postgresql://user:YOUR_PASSWORD@db.example.com:5432/app?sslmode=require"
-            color: root.foreground
+            foreground: root.foreground
             font.family: root.fontFamily
             wrapMode: TextEdit.WrapAnywhere
             selectByMouse: true
@@ -352,6 +356,30 @@ FocusScope {
           DialogButton { visible: root.editingId !== ""; label: "Remove"; destructive: true; onClicked: root.removeCurrent() }
         }
       }
+    }
+  }
+
+  component StyledTextArea: QQC.TextArea {
+    id: area
+    property color foreground: Color.foreground
+    property color accent: Color.accent
+    property color selectionTint: Style.selectionFillFor(foreground, accent)
+
+    color: foreground
+    font.family: Style.font.family
+    font.pixelSize: Style.font.body
+    selectionColor: selectionTint
+    selectedTextColor: foreground
+    placeholderTextColor: Qt.darker(foreground, 1.6)
+    leftPadding: Style.spacing.controlPaddingX
+    rightPadding: Style.spacing.controlPaddingX
+    topPadding: Style.spacing.inputPaddingY
+    bottomPadding: Style.spacing.inputPaddingY
+    background: BorderSurface {
+      readonly property bool hot: area.activeFocus || area.hovered
+      color: Style.controlFill(area.activeFocus, hot, area.foreground, area.accent)
+      borderSpec: Border.controlSpec(area.activeFocus ? "focus" : (hot ? "hover-cursor" : "normal"), area.foreground, area.accent)
+      radius: Style.cornerRadius
     }
   }
 
